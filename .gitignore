@@ -1,0 +1,45 @@
+# ---- Python / FastAPI backend ----
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+*.db
+instance/
+.env
+venv/
+env/
+.venv/
+
+# Logs
+*.log
+
+# ---- Node / React frontend ----
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+package-lock.json
+yarn.lock
+
+# Build output
+frontend/build/
+frontend/dist/
+frontend/.next/
+frontend/out/
+
+# ---- OS / IDE clutter ----
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+*.iml
+
+# ---- Deployment ----
+# (Heroku/Render/Railway auto-generate env configs)
+*.env.local
+*.env.production
+*.env.development

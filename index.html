@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Random File Generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    label { display: block; margin-top: 10px; }
+    progress { width: 300px; margin-top: 15px; display: none; }
+    button { margin-top: 20px; padding: 10px 15px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Random File Generator</h2>
+
+  <label>File Size:</label>
+  <input id="size" type="text" value="10MB" placeholder="e.g. 500KB, 2MB, 1GB">
+
+  <label>File Type:</label>
+  <select id="type">
+    <option value="txt">TXT</option>
+    <option value="pdf">PDF</option>
+    <option value="png">PNG</option>
+    <option value="zip">ZIP</option>
+    <option value="csv">CSV</option>
+    <option value="bin">BIN</option>
+  </select>
+
+  <br>
+  <button onclick="generateFile()">Generate & Download</button>
+
+  <progress id="progress" value="0" max="100"></progress>
+
+  <script>
+    function parseSize(input) {
+      const units = { KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3 };
+      const match = input.toUpperCase().match(/^(\d+)(KB|MB|GB)?$/);
+      if (!match) return parseInt(input); // fallback: raw bytes
+      const value = parseInt(match[1]);
+      const unit = match[2] || "B";
+      return unit === "B" ? value : value * units[unit];
+    }
+
+    function generateFile() {
+      const sizeInput = document.getElementById("size").value;
+      const type = document.getElementById("type").value;
+      const sizeBytes = parseSize(sizeInput);
+
+      const url = `http://localhost:3000/generate?size=${sizeBytes}&type=${type}`;
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", url, true);
+      xhr.responseType = "blob";
+
+      const progressBar = document.getElementById("progress");
+      progressBar.style.display = "block";
+      progressBar.value = 0;
+
+      xhr.onprogress = (event) => {
+        if (event.lengthComputable) {
+          let percent = (event.loaded / event.total) * 100;
+          progressBar.value = percent;
+        }
+      };
+
+      xhr.onload = () => {
+        if (xhr.status === 200) {
+          const blob = xhr.response;
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = `random_file.${type}`;
+          link.click();
+          progressBar.style.display = "none";
+        }
+      };
+
+      xhr.onerror = () => {
+        alert("Download failed. Check backend server.");
+        progressBar.style.display = "none";
+      };
+
+      xhr.send();
+    }
+  </script>
+</body>
+</html>
